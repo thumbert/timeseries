@@ -336,9 +336,21 @@ class TimeSeries<K> extends ListBase<IntervalTuple<K>> {
   /// (x,y) => y == null ? x : y;
   TimeSeries<T> merge<T, S>(TimeSeries<S> y,
       {required T Function(K?, S?) f, JoinType joinType = JoinType.Inner}) {
-    //f ??= (x, y) => [x, y];
     var res = <IntervalTuple<T>>[];
-    if (isEmpty || y.isEmpty) return TimeSeries<T>();
+    if (isEmpty) {
+      if (joinType != JoinType.Outer && joinType != JoinType.Right) {
+        return TimeSeries<T>();
+      }
+      return TimeSeries<T>.fromIterable(
+          y.map((e) => IntervalTuple<T>(e.interval, f(null, e.value))));
+    }
+    if (y.isEmpty) {
+      if (joinType != JoinType.Outer && joinType != JoinType.Left) {
+        return TimeSeries<T>();
+      }
+      return TimeSeries<T>.fromIterable(
+          map((e) => IntervalTuple<T>(e.interval, f(e.value, null))));
+    }
     switch (joinType) {
       case JoinType.Inner:
         var j = 0;

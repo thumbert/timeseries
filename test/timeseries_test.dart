@@ -485,6 +485,21 @@ void timeseriesTests() {
       expect(out.values.toList(), [2, 2]);
     });
 
+    test('merge with an empty timeseries JoinType.Outer', () {
+      var ts = TimeSeries.fromIterable([
+        IntervalTuple(Date(2018, 1, 1, location: UTC), 1),
+        IntervalTuple(Date(2018, 1, 2, location: UTC), 2),
+      ]);
+      var empty = TimeSeries<int>();
+      var add = (int? x, int? y) => (x ?? 0) + (y ?? 0);
+
+      var emptyLeft = empty.merge(ts, joinType: JoinType.Outer, f: add);
+      var emptyRight = ts.merge(empty, joinType: JoinType.Outer, f: add);
+
+      expect(emptyLeft, ts);
+      expect(emptyRight, ts);
+    });
+
     test('merge two hourly timeseries JoinType.Outer', () {
       var ts1 = TimeSeries.fromIterable([
         IntervalTuple(Hour.beginning(TZDateTime(location, 2018, 1, 1, 0)), 100),

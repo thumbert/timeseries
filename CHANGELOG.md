@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11
+- Fix bug in timeseries merge method in the edge case when self was empty and 
+  an outer join was performed.   
+
 ## 2026-09-07
 - Fix bug across DST for groupByHourRange. 
 - Add `fill` method to a timeseries.  Not sure why it didn't exist already!
